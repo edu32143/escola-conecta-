@@ -1,0 +1,1731 @@
+a<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Voz Estudantil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ==============================
+   VARIABLES & RESET
+============================== */
+:root {
+  --red: #CC0000;
+  --red-dark: #990000;
+  --red-light: #FF1A1A;
+  --red-pale: #fff0f0;
+  --white: #FFFFFF;
+  --off-white: #FAF8F8;
+  --gray-100: #f5f5f5;
+  --gray-200: #e8e8e8;
+  --gray-400: #aaa;
+  --gray-600: #666;
+  --gray-800: #222;
+  --black: #111;
+  --shadow: 0 4px 24px rgba(204,0,0,0.10);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:'Outfit',sans-serif;background:var(--off-white);color:var(--gray-800);line-height:1.6;overflow-x:hidden;}
+a{text-decoration:none;color:inherit;}
+img{max-width:100%;display:block;}
+ul{list-style:none;}
+button{cursor:pointer;font-family:inherit;}
+input,textarea,select{font-family:inherit;}
+
+/* ==============================
+   SCROLLBAR
+============================== */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#f0f0f0;}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px;}
+
+/* ==============================
+   LOADING SCREEN
+============================== */
+#loading-screen{
+  position:fixed;inset:0;background:var(--red);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .5s ease;
+}
+#loading-screen.hide{opacity:0;pointer-events:none;}
+.loader-logo{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:white;letter-spacing:4px;}
+.loader-sub{color:rgba(255,255,255,0.7);font-size:.9rem;letter-spacing:2px;}
+.loader-bar{width:200px;height:3px;background:rgba(255,255,255,0.3);border-radius:2px;overflow:hidden;}
+.loader-bar-fill{height:100%;background:white;width:0%;animation:loadbar 1.4s ease forwards;}
+@keyframes loadbar{to{width:100%;}}
+
+/* ==============================
+   NAV
+============================== */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);
+  border-bottom:3px solid var(--red);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:64px;
+  box-shadow:0 2px 20px rgba(204,0,0,0.08);
+  transition:var(--transition);
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:1.7rem;
+  color:var(--red);letter-spacing:2px;display:flex;align-items:center;gap:8px;
+}
+.nav-logo span{color:var(--gray-800);}
+.nav-links{display:flex;align-items:center;gap:4px;}
+.nav-links a{
+  padding:6px 14px;border-radius:6px;font-size:.85rem;font-weight:500;
+  color:var(--gray-600);transition:var(--transition);white-space:nowrap;
+}
+.nav-links a:hover,.nav-links a.active{background:var(--red);color:white;}
+.nav-admin-btn{
+  background:var(--red);color:white;border:none;
+  padding:8px 18px;border-radius:8px;font-size:.82rem;font-weight:600;
+  transition:var(--transition);letter-spacing:.5px;
+}
+.nav-admin-btn:hover{background:var(--red-dark);}
+.nav-hamburger{display:none;background:none;border:none;font-size:1.5rem;color:var(--red);}
+.nav-mobile{
+  display:none;position:fixed;top:64px;left:0;right:0;
+  background:white;border-bottom:2px solid var(--red);
+  flex-direction:column;padding:12px;gap:4px;z-index:999;
+  box-shadow:var(--shadow-md);
+}
+.nav-mobile.open{display:flex;}
+.nav-mobile a{padding:10px 16px;border-radius:8px;font-weight:500;color:var(--gray-700);}
+.nav-mobile a:hover{background:var(--red-pale);color:var(--red);}
+
+/* ==============================
+   HERO
+============================== */
+#hero{
+  min-height:100vh;padding-top:64px;
+  background:linear-gradient(135deg,var(--red-dark) 0%,var(--red) 40%,#ff4444 100%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.hero-bg-pattern{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle at 20% 50%,rgba(255,255,255,0.07) 0%,transparent 50%),
+    radial-gradient(circle at 80% 20%,rgba(255,255,255,0.05) 0%,transparent 40%);
+}
+.hero-circles{position:absolute;inset:0;overflow:hidden;}
+.hero-circle{
+  position:absolute;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.1);
+  animation:rotatecircle 20s linear infinite;
+}
+.hero-circle:nth-child(1){width:400px;height:400px;top:-100px;right:-100px;}
+.hero-circle:nth-child(2){width:250px;height:250px;bottom:50px;left:-50px;animation-direction:reverse;animation-duration:15s;}
+@keyframes rotatecircle{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  max-width:800px;padding:48px 24px;
+  animation:fadeup .8s ease both;
+}
+@keyframes fadeup{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+  color:white;padding:6px 16px;border-radius:100px;font-size:.8rem;
+  letter-spacing:1px;font-weight:600;margin-bottom:24px;
+  backdrop-filter:blur(8px);
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,10vw,7rem);
+  color:white;letter-spacing:3px;line-height:1;margin-bottom:16px;
+  text-shadow:0 4px 24px rgba(0,0,0,0.2);
+}
+.hero-title span{color:rgba(255,255,255,0.3);}
+.hero-subtitle{
+  font-size:clamp(1rem,2.5vw,1.3rem);color:rgba(255,255,255,0.85);
+  max-width:520px;margin:0 auto 40px;font-weight:400;
+}
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn-hero-primary{
+  background:white;color:var(--red);border:none;
+  padding:14px 32px;border-radius:10px;font-weight:700;font-size:1rem;
+  transition:var(--transition);box-shadow:0 8px 24px rgba(0,0,0,0.15);
+}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,0.2);}
+.btn-hero-secondary{
+  background:transparent;color:white;border:2px solid rgba(255,255,255,0.6);
+  padding:14px 32px;border-radius:10px;font-weight:600;font-size:1rem;
+  transition:var(--transition);
+}
+.btn-hero-secondary:hover{background:rgba(255,255,255,0.15);border-color:white;}
+.hero-stats{
+  position:absolute;bottom:48px;left:50%;transform:translateX(-50%);
+  display:flex;gap:48px;z-index:2;
+}
+.hero-stat{text-align:center;color:white;}
+.hero-stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1;}
+.hero-stat-label{font-size:.75rem;opacity:.7;letter-spacing:1px;}
+
+/* ==============================
+   SECTIONS GENERIC
+============================== */
+.section{padding:80px 24px;max-width:1200px;margin:0 auto;}
+.section-full{padding:80px 0;background:var(--white);}
+.section-full .section{padding:80px 24px;}
+.section-header{text-align:center;margin-bottom:56px;}
+.section-badge{
+  display:inline-block;background:var(--red-pale);color:var(--red);
+  padding:4px 14px;border-radius:100px;font-size:.8rem;font-weight:600;
+  letter-spacing:1px;margin-bottom:12px;
+}
+.section-title{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,3.2rem);
+  color:var(--gray-800);letter-spacing:2px;margin-bottom:12px;
+}
+.section-title span{color:var(--red);}
+.section-desc{font-size:1rem;color:var(--gray-600);max-width:560px;margin:0 auto;}
+
+/* CARDS GRID */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}
+
+/* CARD */
+.card{
+  background:white;border-radius:var(--radius);
+  box-shadow:0 2px 16px rgba(0,0,0,0.07);
+  overflow:hidden;transition:var(--transition);
+  border:1px solid var(--gray-200);
+}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.card-body{padding:24px;}
+.card-cat{
+  font-size:.75rem;font-weight:700;color:var(--red);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:8px;
+}
+.card-title{font-size:1.05rem;font-weight:700;color:var(--gray-800);margin-bottom:8px;line-height:1.3;}
+.card-text{font-size:.88rem;color:var(--gray-600);line-height:1.6;}
+.card-date{font-size:.78rem;color:var(--gray-400);margin-top:12px;display:flex;align-items:center;gap:6px;}
+.card-img{width:100%;height:180px;object-fit:cover;background:var(--gray-100);
+  display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:2rem;}
+
+/* ==============================
+   PILARES
+============================== */
+#pilares{background:var(--red);}
+#pilares .section{padding:60px 24px;}
+.pilares-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+.pilar{
+  padding:40px 32px;text-align:center;color:white;
+  border-right:1px solid rgba(255,255,255,0.2);position:relative;
+}
+.pilar:last-child{border-right:none;}
+.pilar-icon{font-size:2.8rem;margin-bottom:16px;}
+.pilar-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:8px;}
+.pilar-text{font-size:.9rem;opacity:.85;line-height:1.6;}
+
+/* ==============================
+   NOTICIAS
+============================== */
+.noticia-card{background:white;border-radius:var(--radius);box-shadow:0 2px 16px rgba(0,0,0,0.07);overflow:hidden;border:1px solid var(--gray-200);transition:var(--transition);display:flex;flex-direction:column;}
+.noticia-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.noticia-img{height:180px;background:linear-gradient(135deg,var(--red-pale),#ffd0d0);display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.noticia-body{padding:20px;flex:1;display:flex;flex-direction:column;}
+.noticia-cat{font-size:.72rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.noticia-title{font-size:1rem;font-weight:700;color:var(--gray-800);margin-bottom:8px;line-height:1.35;flex:1;}
+.noticia-excerpt{font-size:.85rem;color:var(--gray-600);line-height:1.5;margin-bottom:12px;}
+.noticia-meta{font-size:.75rem;color:var(--gray-400);display:flex;align-items:center;gap:6px;}
+#news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;}
+
+/* ==============================
+   EVENTOS / CALENDAR
+============================== */
+#eventos-section{background:var(--gray-100);}
+.eventos-list{display:flex;flex-direction:column;gap:16px;max-width:750px;margin:0 auto;}
+.evento-item{
+  background:white;border-radius:var(--radius);padding:20px 24px;
+  display:flex;align-items:center;gap:20px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid var(--gray-200);
+  transition:var(--transition);
+}
+.evento-item:hover{border-color:var(--red);box-shadow:0 4px 20px rgba(204,0,0,0.1);}
+.evento-date{
+  background:var(--red);color:white;border-radius:10px;
+  width:56px;min-width:56px;height:60px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0;
+}
+.evento-date-day{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;line-height:1;}
+.evento-date-mes{font-size:.62rem;letter-spacing:1px;opacity:.85;text-transform:uppercase;}
+.evento-info{flex:1;}
+.evento-tipo{font-size:.72rem;font-weight:700;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.evento-title{font-weight:700;font-size:.98rem;color:var(--gray-800);margin-bottom:4px;}
+.evento-desc{font-size:.83rem;color:var(--gray-600);}
+
+/* ==============================
+   PROJETOS / PROGRESSO
+============================== */
+.projeto-card{
+  background:white;border-radius:var(--radius);padding:24px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.07);border:1px solid var(--gray-200);
+  transition:var(--transition);
+}
+.projeto-card:hover{border-color:var(--red);}
+.projeto-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:12px;}
+.projeto-titulo{font-weight:700;font-size:1rem;color:var(--gray-800);line-height:1.3;}
+.projeto-status{
+  font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:100px;
+  white-space:nowrap;
+}
+.status-em_andamento{background:#fff3e0;color:#e65100;}
+.status-planejado{background:#e3f2fd;color:#1565c0;}
+.status-concluido{background:#e8f5e9;color:#2e7d32;}
+.projeto-desc{font-size:.85rem;color:var(--gray-600);margin-bottom:16px;line-height:1.5;}
+.progress-bar-wrap{background:var(--gray-200);border-radius:100px;height:8px;overflow:hidden;}
+.progress-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--red),var(--red-light));
+  border-radius:100px;transition:width 1s ease;
+}
+.progress-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--gray-400);margin-top:6px;}
+#projetos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+
+/* ==============================
+   MEMBROS
+============================== */
+#membros-section{background:var(--red);}
+.membro-card{
+  background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  border-radius:var(--radius);padding:28px 20px;text-align:center;
+  color:white;backdrop-filter:blur(10px);transition:var(--transition);
+}
+.membro-card:hover{background:rgba(255,255,255,0.2);transform:translateY(-4px);}
+.membro-avatar{
+  width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);
+  border:3px solid rgba(255,255,255,0.5);margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+}
+.membro-nome{font-weight:700;font-size:1rem;margin-bottom:4px;}
+.membro-cargo{font-size:.82rem;opacity:.8;margin-bottom:10px;letter-spacing:.5px;}
+.membro-bio{font-size:.8rem;opacity:.75;line-height:1.5;}
+
+/* ==============================
+   ESCUTA ESTUDANTIL
+============================== */
+#escuta-section{background:linear-gradient(135deg,var(--red-dark),var(--red));}
+.escuta-wrap{max-width:680px;margin:0 auto;}
+.escuta-form{background:white;border-radius:16px;padding:36px;box-shadow:0 16px 48px rgba(0,0,0,0.2);}
+.form-group{margin-bottom:20px;}
+.form-label{display:block;font-weight:600;font-size:.88rem;color:var(--gray-800);margin-bottom:6px;}
+.form-select,.form-input,.form-textarea{
+  width:100%;padding:12px 16px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);
+  font-size:.9rem;font-family:inherit;color:var(--gray-800);
+  transition:var(--transition);background:white;
+}
+.form-select:focus,.form-input:focus,.form-textarea:focus{
+  outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,0.08);
+}
+.form-textarea{resize:vertical;min-height:120px;}
+.form-anon{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:var(--red-pale);border-radius:var(--radius-sm);font-size:.85rem;color:var(--red);
+  cursor:pointer;margin-bottom:20px;
+}
+.form-anon input{accent-color:var(--red);width:16px;height:16px;}
+.btn-submit{
+  width:100%;padding:14px;background:var(--red);color:white;border:none;
+  border-radius:var(--radius-sm);font-size:1rem;font-weight:700;
+  transition:var(--transition);letter-spacing:.5px;
+}
+.btn-submit:hover{background:var(--red-dark);transform:translateY(-1px);}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.form-success{
+  text-align:center;padding:32px;display:none;
+}
+.form-success-icon{font-size:3rem;margin-bottom:12px;}
+.form-success h3{font-size:1.3rem;font-weight:700;color:var(--gray-800);margin-bottom:8px;}
+.form-success p{color:var(--gray-600);font-size:.9rem;}
+
+/* ==============================
+   GALERIA
+============================== */
+.galeria-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.galeria-item{
+  border-radius:var(--radius);overflow:hidden;
+  background:white;box-shadow:0 2px 12px rgba(0,0,0,0.08);
+  transition:var(--transition);border:1px solid var(--gray-200);
+}
+.galeria-item:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.galeria-thumb{
+  height:180px;background:linear-gradient(135deg,var(--red-pale),#ffd0d0);
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+}
+.galeria-info{padding:14px 16px;}
+.galeria-info-title{font-size:.9rem;font-weight:600;color:var(--gray-800);margin-bottom:4px;}
+.galeria-info-type{font-size:.75rem;color:var(--gray-400);}
+
+/* ==============================
+   PODCAST
+============================== */
+.podcast-list{display:flex;flex-direction:column;gap:16px;max-width:700px;margin:0 auto;}
+.podcast-item{
+  background:white;border-radius:var(--radius);padding:20px 24px;
+  display:flex;align-items:center;gap:20px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid var(--gray-200);
+  transition:var(--transition);
+}
+.podcast-item:hover{border-color:var(--red);}
+.podcast-num{
+  font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--red);
+  min-width:44px;text-align:center;
+}
+.podcast-info{flex:1;}
+.podcast-title{font-weight:700;font-size:.98rem;color:var(--gray-800);margin-bottom:4px;}
+.podcast-desc{font-size:.83rem;color:var(--gray-600);margin-bottom:8px;}
+.podcast-links{display:flex;gap:8px;}
+.podcast-link{
+  font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:100px;
+  transition:var(--transition);
+}
+.podcast-link.spotify{background:#1DB954;color:white;}
+.podcast-link.youtube{background:#FF0000;color:white;}
+.podcast-link:hover{opacity:.85;}
+
+/* ==============================
+   TRANSPARÊNCIA
+============================== */
+#transparencia-section{background:var(--gray-100);}
+.transparencia-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.transp-card{
+  background:white;border-radius:var(--radius);padding:24px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid var(--gray-200);
+  transition:var(--transition);
+}
+.transp-card:hover{border-color:var(--red);transform:translateY(-2px);}
+.transp-icon{font-size:2rem;margin-bottom:12px;}
+.transp-tipo{font-size:.72rem;color:var(--red);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.transp-titulo{font-weight:700;font-size:.98rem;color:var(--gray-800);margin-bottom:6px;}
+.transp-desc{font-size:.83rem;color:var(--gray-600);line-height:1.5;margin-bottom:12px;}
+.transp-periodo{font-size:.75rem;color:var(--gray-400);margin-bottom:14px;}
+.transp-btn{
+  display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;
+  color:var(--red);border:1.5px solid var(--red);padding:6px 14px;border-radius:6px;
+  transition:var(--transition);
+}
+.transp-btn:hover{background:var(--red);color:white;}
+
+/* ==============================
+   INCLUSÃO
+============================== */
+.inclusao-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+.inclusao-card{
+  background:white;border-radius:var(--radius);padding:28px 24px;text-align:center;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid var(--gray-200);
+  transition:var(--transition);
+}
+.inclusao-card:hover{border-color:var(--red);transform:translateY(-3px);}
+.inclusao-icon{font-size:2.5rem;margin-bottom:14px;}
+.inclusao-title{font-weight:700;font-size:1rem;color:var(--gray-800);margin-bottom:8px;}
+.inclusao-text{font-size:.85rem;color:var(--gray-600);line-height:1.5;}
+
+/* ==============================
+   QUEM SOMOS
+============================== */
+.quem-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.quem-text-block{padding:8px 0;}
+.quem-text-block p{color:var(--gray-600);font-size:.95rem;line-height:1.7;margin-bottom:20px;}
+.valores-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.valor-pill{background:var(--red-pale);color:var(--red);padding:6px 14px;border-radius:100px;font-size:.82rem;font-weight:600;}
+.missao-box{
+  background:var(--red);color:white;border-radius:var(--radius);padding:28px;margin-bottom:20px;
+}
+.missao-box h3{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:1px;margin-bottom:10px;opacity:.8;}
+.missao-box p{font-size:.9rem;line-height:1.6;opacity:.9;}
+
+/* ==============================
+   PLANO DE AÇÃO
+============================== */
+#plano-section{background:white;}
+.plano-timeline{max-width:700px;margin:0 auto;position:relative;}
+.plano-timeline::before{
+  content:'';position:absolute;left:28px;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--red),transparent);
+}
+.plano-item{display:flex;gap:24px;margin-bottom:28px;position:relative;}
+.plano-dot{
+  width:56px;min-width:56px;height:56px;border-radius:50%;
+  background:var(--red);display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;z-index:1;box-shadow:0 4px 12px rgba(204,0,0,0.3);
+}
+.plano-content{
+  background:white;border:1px solid var(--gray-200);border-radius:var(--radius);
+  padding:20px 24px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+.plano-content h3{font-weight:700;font-size:.98rem;color:var(--gray-800);margin-bottom:6px;}
+.plano-content p{font-size:.85rem;color:var(--gray-600);line-height:1.5;}
+
+/* ==============================
+   ADMIN PANEL
+============================== */
+#admin-panel{
+  position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;
+}
+#admin-panel.open{display:flex;}
+.admin-modal{
+  background:white;border-radius:16px;width:100%;max-width:900px;
+  max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.3);
+}
+.admin-header{
+  padding:20px 28px;border-bottom:2px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:white;z-index:10;
+}
+.admin-header h2{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:1px;color:var(--red);}
+.admin-close{
+  background:var(--gray-100);border:none;width:36px;height:36px;border-radius:8px;
+  font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  transition:var(--transition);cursor:pointer;
+}
+.admin-close:hover{background:var(--red);color:white;}
+.admin-body{padding:24px 28px;}
+.admin-tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap;}
+.admin-tab{
+  padding:8px 16px;border-radius:8px;font-size:.83rem;font-weight:600;
+  background:var(--gray-100);border:none;color:var(--gray-600);
+  transition:var(--transition);cursor:pointer;
+}
+.admin-tab.active{background:var(--red);color:white;}
+.admin-section{display:none;}
+.admin-section.active{display:block;}
+
+/* Login */
+.login-box{max-width:380px;margin:0 auto;padding:16px;}
+.login-box h3{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--red);letter-spacing:1px;margin-bottom:8px;}
+.login-box p{color:var(--gray-600);font-size:.88rem;margin-bottom:24px;}
+.login-err{background:#fff0f0;color:var(--red);padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:16px;display:none;}
+
+/* Admin form */
+.admin-form-group{margin-bottom:16px;}
+.admin-form-group label{display:block;font-size:.83rem;font-weight:600;color:var(--gray-600);margin-bottom:5px;}
+.admin-form-group input,.admin-form-group textarea,.admin-form-group select{
+  width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:8px;
+  font-size:.88rem;font-family:inherit;transition:var(--transition);
+}
+.admin-form-group input:focus,.admin-form-group textarea:focus,.admin-form-group select:focus{
+  outline:none;border-color:var(--red);
+}
+.admin-form-group textarea{resize:vertical;min-height:90px;}
+.btn-admin{
+  padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;
+  border:none;cursor:pointer;transition:var(--transition);
+}
+.btn-admin-primary{background:var(--red);color:white;}
+.btn-admin-primary:hover{background:var(--red-dark);}
+.btn-admin-danger{background:#fff0f0;color:var(--red);}
+.btn-admin-danger:hover{background:var(--red);color:white;}
+
+/* Admin list */
+.admin-list{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.admin-list-item{
+  background:var(--gray-100);border-radius:8px;padding:14px 16px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+.admin-list-item-info h4{font-size:.9rem;font-weight:600;color:var(--gray-800);}
+.admin-list-item-info p{font-size:.78rem;color:var(--gray-600);}
+.admin-list-item-actions{display:flex;gap:6px;flex-shrink:0;}
+.admin-item-resp-box{margin-top:8px;display:flex;gap:6px;}
+.admin-item-resp-input{flex:1;padding:6px 10px;border:1.5px solid var(--gray-200);border-radius:6px;font-size:.8rem;font-family:inherit;}
+
+/* ==============================
+   FOOTER
+============================== */
+footer{
+  background:var(--gray-800);color:white;padding:48px 24px 24px;
+}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-brand-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;color:var(--red);margin-bottom:8px;}
+.footer-brand-desc{font-size:.85rem;opacity:.6;line-height:1.6;}
+.footer-col h4{font-size:.88rem;font-weight:700;letter-spacing:1px;color:white;margin-bottom:16px;opacity:.9;}
+.footer-col ul{display:flex;flex-direction:column;gap:8px;}
+.footer-col ul li a{font-size:.83rem;opacity:.55;transition:var(--transition);}
+.footer-col ul li a:hover{opacity:1;color:var(--red-light);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.footer-bottom p{font-size:.78rem;opacity:.4;}
+.footer-bottom-red{color:var(--red);opacity:1!important;}
+
+/* ==============================
+   TOAST
+============================== */
+#toast{
+  position:fixed;bottom:32px;right:32px;z-index:9999;
+  background:var(--gray-800);color:white;padding:14px 20px;
+  border-radius:10px;font-size:.88rem;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,0.2);display:none;
+  border-left:4px solid var(--red);max-width:320px;
+}
+#toast.show{display:block;animation:toastin .3s ease;}
+@keyframes toastin{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ==============================
+   SCROLL ANIMATION
+============================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ==============================
+   EMPTY STATE
+============================== */
+.empty{text-align:center;padding:48px 24px;color:var(--gray-400);}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.empty p{font-size:.9rem;}
+
+/* ==============================
+   LOADING SPINNER
+============================== */
+.spinner{display:flex;justify-content:center;align-items:center;padding:32px;}
+.spinner::after{
+  content:'';width:32px;height:32px;border:3px solid var(--gray-200);
+  border-top-color:var(--red);border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+@media(max-width:900px){
+  .pilares-grid{grid-template-columns:1fr;}
+  .pilar{border-right:none;border-bottom:1px solid rgba(255,255,255,0.2);}
+  .pilar:last-child{border-bottom:none;}
+  .quem-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .hero-stats{gap:28px;}
+}
+@media(max-width:680px){
+  .nav-links{display:none;}
+  .nav-hamburger{display:block;}
+  #navbar{padding:0 16px;}
+  .hero-stats{display:none;}
+  .footer-grid{grid-template-columns:1fr;}
+  .admin-tabs{gap:3px;}
+  .admin-tab{padding:6px 12px;font-size:.78rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="loader-logo">VOZ ESTUDANTIL</div>
+  <div class="loader-sub">CARREGANDO A PLATAFORMA...</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ==============================
+     NAV
+============================== -->
+<nav id="navbar">
+  <div class="nav-logo">🎤 <span>VOZ</span> ESTUDANTIL</div>
+  <div class="nav-links">
+    <a href="#hero">Início</a>
+    <a href="#quem-section">Quem Somos</a>
+    <a href="#news-section">Notícias</a>
+    <a href="#eventos-section">Eventos</a>
+    <a href="#projetos-section">Projetos</a>
+    <a href="#escuta-section">Escuta</a>
+    <a href="#transparencia-section">Transparência</a>
+    <a href="#galeria-section">Galeria</a>
+  </div>
+  <button class="nav-admin-btn" onclick="openAdmin()">⚙ Admin</button>
+  <button class="nav-hamburger" onclick="toggleMobile()">☰</button>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <a href="#hero" onclick="closeMobile()">Início</a>
+  <a href="#quem-section" onclick="closeMobile()">Quem Somos</a>
+  <a href="#news-section" onclick="closeMobile()">Notícias</a>
+  <a href="#eventos-section" onclick="closeMobile()">Eventos</a>
+  <a href="#projetos-section" onclick="closeMobile()">Projetos</a>
+  <a href="#escuta-section" onclick="closeMobile()">Escuta Estudantil</a>
+  <a href="#transparencia-section" onclick="closeMobile()">Transparência</a>
+  <a href="#galeria-section" onclick="closeMobile()">Galeria</a>
+</div>
+
+<!-- ==============================
+     HERO
+============================== -->
+<section id="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-circles">
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🎤 GRÊMIO ESTUDANTIL OFICIAL</div>
+    <h1 class="hero-title">VOZ <span>ESTUDANTIL</span></h1>
+    <p class="hero-subtitle">A plataforma que conecta estudantes, fortalece a cultura e dá voz a quem faz a escola acontecer.</p>
+    <div class="hero-buttons">
+      <a href="#news-section" class="btn-hero-primary">📰 Ver Notícias</a>
+      <a href="#escuta-section" class="btn-hero-secondary">🗣️ Enviar Sugestão</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="stat-noticias">0</div>
+      <div class="hero-stat-label">NOTÍCIAS</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="stat-eventos">0</div>
+      <div class="hero-stat-label">EVENTOS</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="stat-projetos">0</div>
+      <div class="hero-stat-label">PROJETOS</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="stat-sugestoes">0</div>
+      <div class="hero-stat-label">SUGESTÕES</div>
+    </div>
+  </div>
+</section>
+
+<!-- PILARES -->
+<section id="pilares" style="background:var(--red);">
+  <div class="section" style="padding:60px 24px;">
+    <div class="pilares-grid">
+      <div class="pilar">
+        <div class="pilar-icon">🔗</div>
+        <div class="pilar-title">CONEXÃO</div>
+        <div class="pilar-text">Aproximando alunos, grêmio e escola em uma plataforma única e acessível para todos.</div>
+      </div>
+      <div class="pilar">
+        <div class="pilar-icon">🎨</div>
+        <div class="pilar-title">CULTURA</div>
+        <div class="pilar-text">Valorizando eventos, arte, música e os talentos que fazem nossa escola viva e criativa.</div>
+      </div>
+      <div class="pilar">
+        <div class="pilar-icon">⚡</div>
+        <div class="pilar-title">AÇÃO</div>
+        <div class="pilar-text">Projetos reais, metas claras e prestação de contas total. Aqui a palavra vira resultado.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+     QUEM SOMOS
+============================== -->
+<section id="quem-section">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">👥 INSTITUCIONAL</div>
+      <h2 class="section-title">QUEM <span>SOMOS</span></h2>
+      <p class="section-desc">Conheça o grêmio que representa e defende os estudantes da nossa escola.</p>
+    </div>
+    <div class="quem-grid">
+      <div class="reveal">
+        <div class="missao-box">
+          <h3>🎯 MISSÃO</h3>
+          <p id="missao-text">Fortalecer a voz dos estudantes, promovendo participação ativa, transparência e cultura em nossa escola.</p>
+        </div>
+        <div class="missao-box" style="background:var(--gray-800);">
+          <h3>🔭 VISÃO</h3>
+          <p id="visao-text">Ser um grêmio referência em engajamento estudantil e transformação escolar positiva.</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="quem-text-block">
+          <div class="section-badge" style="margin-bottom:12px;">⚡ VALORES</div>
+          <div class="valores-pills" id="valores-pills"></div>
+          <br>
+          <p id="escola-texto">O Voz Estudantil é o grêmio que representa todos os alunos da escola. Nosso mandato <span id="mandato-text"></span> é marcado pelo compromisso com a transparência, a inclusão e o protagonismo juvenil.</p>
+        </div>
+      </div>
+    </div>
+    <!-- MEMBROS -->
+    <div style="margin-top:56px;">
+      <div class="section-header reveal">
+        <div class="section-badge">⭐ EQUIPE</div>
+        <h2 class="section-title">DIRETORIA</h2>
+      </div>
+      <div class="grid-4" id="membros-grid">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+     NOTÍCIAS
+============================== -->
+<section id="news-section" class="section-full" style="background:var(--gray-100);">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">📰 INFORMAÇÃO</div>
+      <h2 class="section-title">NOTÍCIAS <span>E AVISOS</span></h2>
+      <p class="section-desc">Fique por dentro de tudo que acontece no grêmio e na escola.</p>
+    </div>
+    <div id="news-grid"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     EVENTOS
+============================== -->
+<section id="eventos-section" style="background:white;">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">📅 AGENDA</div>
+      <h2 class="section-title">CALENDÁRIO <span>DE EVENTOS</span></h2>
+      <p class="section-desc">Não perca nenhum evento, gincana ou campanha do grêmio.</p>
+    </div>
+    <div id="eventos-list"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     PROJETOS
+============================== -->
+<section id="projetos-section" style="background:var(--gray-100);">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">🚀 PLANO DE AÇÃO</div>
+      <h2 class="section-title">NOSSOS <span>PROJETOS</span></h2>
+      <p class="section-desc">Acompanhe o andamento de cada projeto e meta do nosso mandato.</p>
+    </div>
+    <div id="projetos-grid"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     PLANO DE AÇÃO
+============================== -->
+<section id="plano-section" style="background:white;">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">📖 ROADMAP</div>
+      <h2 class="section-title">PLANO DE <span>AÇÃO</span></h2>
+      <p class="section-desc">Nossa linha do tempo de conquistas e próximos passos.</p>
+    </div>
+    <div class="plano-timeline">
+      <div class="plano-item reveal">
+        <div class="plano-dot">🎯</div>
+        <div class="plano-content"><h3>Lançamento da Plataforma Digital</h3><p>Criação e publicação da plataforma Voz Estudantil como canal oficial de comunicação do grêmio.</p></div>
+      </div>
+      <div class="plano-item reveal">
+        <div class="plano-dot">🎨</div>
+        <div class="plano-content"><h3>Semana da Cultura</h3><p>Organização de eventos culturais, exposições artísticas e apresentações musicais abertas a todos os alunos.</p></div>
+      </div>
+      <div class="plano-item reveal">
+        <div class="plano-dot">♿</div>
+        <div class="plano-content"><h3>Semana da Inclusão</h3><p>Campanha de conscientização sobre diversidade, acessibilidade e respeito às diferenças na escola.</p></div>
+      </div>
+      <div class="plano-item reveal">
+        <div class="plano-dot">🏆</div>
+        <div class="plano-content"><h3>Interclasses</h3><p>Campeonato esportivo entre turmas, com modalidades variadas e participação massiva dos alunos.</p></div>
+      </div>
+      <div class="plano-item reveal">
+        <div class="plano-dot">🎙️</div>
+        <div class="plano-content"><h3>Podcast Escolar — 1ª Temporada</h3><p>Produção de episódios com debates, entrevistas e temas relevantes para a comunidade escolar.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+     ESCUTA ESTUDANTIL
+============================== -->
+<section id="escuta-section">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge" style="background:rgba(255,255,255,0.15);color:white;">🗣️ SUA VOZ IMPORTA</div>
+      <h2 class="section-title" style="color:white;">ESCUTA <span style="color:rgba(255,255,255,0.4);">ESTUDANTIL</span></h2>
+      <p class="section-desc" style="color:rgba(255,255,255,0.8);">Envie sua sugestão, reclamação ou ideia. O formulário é 100% anônimo se você preferir.</p>
+    </div>
+    <div class="escuta-wrap">
+      <div class="escuta-form reveal" id="escuta-form-box">
+        <div id="escuta-fields">
+          <div class="form-group">
+            <label class="form-label">Tipo de mensagem</label>
+            <select class="form-select" id="esc-tipo">
+              <option value="sugestao">💡 Sugestão</option>
+              <option value="reclamacao">⚠️ Reclamação</option>
+              <option value="ideia">🚀 Ideia</option>
+              <option value="opiniao">💬 Opinião</option>
+              <option value="elogio">❤️ Elogio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sua mensagem</label>
+            <textarea class="form-textarea" id="esc-msg" placeholder="Escreva aqui sua sugestão, ideia ou opinião..."></textarea>
+          </div>
+          <label class="form-anon">
+            <input type="checkbox" id="esc-anon" checked/>
+            🔒 Enviar anonimamente (sem identificação)
+          </label>
+          <button class="btn-submit" id="esc-btn" onclick="enviarSugestao()">🎤 Enviar para o Grêmio</button>
+        </div>
+        <div class="form-success" id="escuta-success">
+          <div class="form-success-icon">🎉</div>
+          <h3>Mensagem enviada!</h3>
+          <p>Obrigado por participar. O grêmio leu sua mensagem e vai considerar nas próximas ações.</p>
+          <br><button class="btn-submit" style="max-width:200px;margin:0 auto;" onclick="resetEscuta()">Enviar outra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+     INCLUSÃO
+============================== -->
+<section id="inclusao-section" style="background:white;">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">♿ DIVERSIDADE</div>
+      <h2 class="section-title">ESPAÇO DA <span>INCLUSÃO</span></h2>
+      <p class="section-desc">Acreditamos que toda voz merece ser ouvida. Nossa escola é de todos.</p>
+    </div>
+    <div class="inclusao-grid">
+      <div class="inclusao-card reveal">
+        <div class="inclusao-icon">♿</div>
+        <div class="inclusao-title">Acessibilidade</div>
+        <div class="inclusao-text">Trabalhamos para garantir espaços e materiais acessíveis para todos os estudantes.</div>
+      </div>
+      <div class="inclusao-card reveal">
+        <div class="inclusao-icon">🌈</div>
+        <div class="inclusao-title">Diversidade</div>
+        <div class="inclusao-text">Respeitamos e celebramos as diferenças. Cada aluno é bem-vindo do jeito que é.</div>
+      </div>
+      <div class="inclusao-card reveal">
+        <div class="inclusao-icon">❤️</div>
+        <div class="inclusao-title">Apoio Estudantil</div>
+        <div class="inclusao-text">Identificamos e apoiamos estudantes que precisam de auxílio dentro da comunidade escolar.</div>
+      </div>
+      <div class="inclusao-card reveal">
+        <div class="inclusao-icon">📢</div>
+        <div class="inclusao-title">Campanhas Sociais</div>
+        <div class="inclusao-text">Organizamos campanhas de conscientização ao longo do ano letivo para toda a escola.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================
+     GALERIA
+============================== -->
+<section id="galeria-section" style="background:var(--gray-100);">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">🖼️ CULTURA</div>
+      <h2 class="section-title">GALERIA <span>CULTURAL</span></h2>
+      <p class="section-desc">Registros dos momentos e produções da nossa comunidade escolar.</p>
+    </div>
+    <div class="galeria-grid" id="galeria-grid"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     PODCAST
+============================== -->
+<section id="podcast-section" style="background:white;">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">🎙️ ÁUDIO</div>
+      <h2 class="section-title">PODCAST <span>ESCOLAR</span></h2>
+      <p class="section-desc">Debates, entrevistas e histórias da nossa escola em formato de áudio.</p>
+    </div>
+    <div class="podcast-list" id="podcast-list"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     TRANSPARÊNCIA
+============================== -->
+<section id="transparencia-section" style="background:var(--gray-100);">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-badge">📊 GESTÃO</div>
+      <h2 class="section-title">TRANSPARÊNCIA <span>DO GRÊMIO</span></h2>
+      <p class="section-desc">Prestação de contas clara e pública. Você merece saber o que fazemos.</p>
+    </div>
+    <div class="transparencia-list" id="transparencia-list"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ==============================
+     FOOTER
+============================== -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">🎤 VOZ ESTUDANTIL</div>
+      <p class="footer-brand-desc">A plataforma oficial do grêmio estudantil. Conectando alunos, cultura e ação para transformar nossa escola.</p>
+    </div>
+    <div class="footer-col">
+      <h4>PLATAFORMA</h4>
+      <ul>
+        <li><a href="#hero">Início</a></li>
+        <li><a href="#quem-section">Quem Somos</a></li>
+        <li><a href="#news-section">Notícias</a></li>
+        <li><a href="#eventos-section">Eventos</a></li>
+        <li><a href="#projetos-section">Projetos</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>PARTICIPAR</h4>
+      <ul>
+        <li><a href="#escuta-section">Escuta Estudantil</a></li>
+        <li><a href="#inclusao-section">Espaço da Inclusão</a></li>
+        <li><a href="#galeria-section">Galeria Cultural</a></li>
+        <li><a href="#podcast-section">Podcast</a></li>
+        <li><a href="#transparencia-section">Transparência</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span class="footer-bottom-red">Voz Estudantil</span> · Grêmio Estudantil</p>
+    <p>Feito com ❤️ pelos estudantes</p>
+  </div>
+</footer>
+
+<!-- ==============================
+     ADMIN PANEL
+============================== -->
+<div id="admin-panel">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <h2>⚙ PAINEL ADMIN</h2>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- LOGIN -->
+      <div id="admin-login" class="admin-section active">
+        <div class="login-box">
+          <h3>🔐 ACESSO RESTRITO</h3>
+          <p>Este painel é exclusivo do administrador do grêmio.</p>
+          <div class="login-err" id="login-err">E-mail ou senha incorretos.</div>
+          <div class="admin-form-group">
+            <label>E-mail</label>
+            <input type="email" id="admin-email" placeholder="admin@gremio.edu.br"/>
+          </div>
+          <div class="admin-form-group">
+            <label>Senha</label>
+            <input type="password" id="admin-pass" placeholder="••••••••"/>
+          </div>
+          <button class="btn-admin btn-admin-primary" style="width:100%;padding:12px;" onclick="adminLogin()">Entrar no Painel</button>
+        </div>
+      </div>
+
+      <!-- PAINEL LOGADO -->
+      <div id="admin-dashboard" class="admin-section">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="adminTab(this,'tab-noticias')">📰 Notícias</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-eventos')">📅 Eventos</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-projetos')">🚀 Projetos</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-membros')">👥 Membros</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-galeria')">🖼️ Galeria</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-podcast')">🎙️ Podcast</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-transp')">📊 Transparência</button>
+          <button class="admin-tab" onclick="adminTab(this,'tab-sugestoes')">🗣️ Sugestões</button>
+        </div>
+
+        <!-- TAB NOTÍCIAS -->
+        <div id="tab-noticias" class="admin-section active">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Nova Notícia</h3>
+          <div class="admin-form-group"><label>Título</label><input id="n-titulo" placeholder="Título da notícia"/></div>
+          <div class="admin-form-group"><label>Categoria</label>
+            <select id="n-cat"><option value="geral">Geral</option><option value="comunicado">Comunicado</option><option value="reuniao">Reunião</option><option value="evento">Evento</option><option value="resultado">Resultado</option></select>
+          </div>
+          <div class="admin-form-group"><label>Conteúdo</label><textarea id="n-conteudo" placeholder="Texto completo da notícia..."></textarea></div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarNoticia()">+ Publicar Notícia</button>
+          <div class="admin-list" id="admin-noticias-list"></div>
+        </div>
+
+        <!-- TAB EVENTOS -->
+        <div id="tab-eventos" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Novo Evento</h3>
+          <div class="admin-form-group"><label>Título</label><input id="ev-titulo" placeholder="Nome do evento"/></div>
+          <div class="admin-form-group"><label>Descrição</label><textarea id="ev-desc" style="min-height:70px;" placeholder="Detalhes do evento..."></textarea></div>
+          <div class="admin-form-group"><label>Data</label><input type="date" id="ev-data"/></div>
+          <div class="admin-form-group"><label>Local</label><input id="ev-local" placeholder="Local do evento"/></div>
+          <div class="admin-form-group"><label>Tipo</label>
+            <select id="ev-tipo"><option value="evento">Evento</option><option value="reuniao">Reunião</option><option value="campanha">Campanha</option><option value="interclasses">Interclasses</option><option value="gincana">Gincana</option><option value="cultural">Cultural</option></select>
+          </div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarEvento()">+ Adicionar Evento</button>
+          <div class="admin-list" id="admin-eventos-list"></div>
+        </div>
+
+        <!-- TAB PROJETOS -->
+        <div id="tab-projetos" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Novo Projeto</h3>
+          <div class="admin-form-group"><label>Título</label><input id="pr-titulo" placeholder="Nome do projeto"/></div>
+          <div class="admin-form-group"><label>Descrição</label><textarea id="pr-desc" style="min-height:70px;" placeholder="Descrição do projeto..."></textarea></div>
+          <div class="admin-form-group"><label>Status</label>
+            <select id="pr-status"><option value="planejado">Planejado</option><option value="em_andamento">Em Andamento</option><option value="concluido">Concluído</option></select>
+          </div>
+          <div class="admin-form-group"><label>Progresso (%)</label><input type="number" id="pr-prog" min="0" max="100" value="0" placeholder="0"/></div>
+          <div class="admin-form-group"><label>Categoria</label>
+            <select id="pr-cat"><option value="geral">Geral</option><option value="cultura">Cultura</option><option value="social">Social</option><option value="esporte">Esporte</option><option value="educacao">Educação</option></select>
+          </div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarProjeto()">+ Criar Projeto</button>
+          <div class="admin-list" id="admin-projetos-list"></div>
+        </div>
+
+        <!-- TAB MEMBROS -->
+        <div id="tab-membros" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Novo Membro</h3>
+          <div class="admin-form-group"><label>Nome</label><input id="mb-nome" placeholder="Nome completo"/></div>
+          <div class="admin-form-group"><label>Cargo</label><input id="mb-cargo" placeholder="Ex: Presidente, Secretária..."/></div>
+          <div class="admin-form-group"><label>Bio</label><textarea id="mb-bio" style="min-height:70px;" placeholder="Mini biografia..."></textarea></div>
+          <div class="admin-form-group"><label>Ordem</label><input type="number" id="mb-ordem" value="0"/></div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarMembro()">+ Adicionar Membro</button>
+          <div class="admin-list" id="admin-membros-list"></div>
+        </div>
+
+        <!-- TAB GALERIA -->
+        <div id="tab-galeria" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Adicionar Item à Galeria</h3>
+          <div class="admin-form-group"><label>Título</label><input id="gal-titulo" placeholder="Título da foto/vídeo"/></div>
+          <div class="admin-form-group"><label>Descrição</label><textarea id="gal-desc" style="min-height:60px;" placeholder="Descrição..."></textarea></div>
+          <div class="admin-form-group"><label>URL (YouTube, Google Fotos, Instagram...)</label><input id="gal-url" placeholder="https://..."/></div>
+          <div class="admin-form-group"><label>URL da Miniatura (opcional)</label><input id="gal-thumb" placeholder="https://..."/></div>
+          <div class="admin-form-group"><label>Tipo</label>
+            <select id="gal-tipo"><option value="foto">📷 Foto</option><option value="video">🎬 Vídeo</option><option value="album">📁 Álbum</option></select>
+          </div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarGaleria()">+ Adicionar à Galeria</button>
+          <div class="admin-list" id="admin-galeria-list"></div>
+        </div>
+
+        <!-- TAB PODCAST -->
+        <div id="tab-podcast" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Novo Episódio</h3>
+          <div class="admin-form-group"><label>Título</label><input id="pod-titulo" placeholder="Título do episódio"/></div>
+          <div class="admin-form-group"><label>Descrição</label><textarea id="pod-desc" style="min-height:70px;" placeholder="Sobre o episódio..."></textarea></div>
+          <div class="admin-form-group"><label>Número do Episódio</label><input type="number" id="pod-num" placeholder="1"/></div>
+          <div class="admin-form-group"><label>Link Spotify</label><input id="pod-spotify" placeholder="https://open.spotify.com/..."/></div>
+          <div class="admin-form-group"><label>Link YouTube</label><input id="pod-yt" placeholder="https://youtube.com/..."/></div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarPodcast()">+ Publicar Episódio</button>
+          <div class="admin-list" id="admin-podcast-list"></div>
+        </div>
+
+        <!-- TAB TRANSPARÊNCIA -->
+        <div id="tab-transp" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Novo Documento</h3>
+          <div class="admin-form-group"><label>Título</label><input id="tr-titulo" placeholder="Ex: Relatório Mensal — Maio 2025"/></div>
+          <div class="admin-form-group"><label>Descrição</label><textarea id="tr-desc" style="min-height:70px;" placeholder="Resumo do documento..."></textarea></div>
+          <div class="admin-form-group"><label>Tipo</label>
+            <select id="tr-tipo"><option value="relatorio">Relatório</option><option value="prestacao_contas">Prestação de Contas</option><option value="ata">Ata de Reunião</option><option value="plano">Plano de Ação</option></select>
+          </div>
+          <div class="admin-form-group"><label>Período</label><input id="tr-periodo" placeholder="Ex: Maio 2025"/></div>
+          <div class="admin-form-group"><label>URL do Arquivo (PDF/Drive)</label><input id="tr-url" placeholder="https://drive.google.com/..."/></div>
+          <button class="btn-admin btn-admin-primary" onclick="salvarTransparencia()">+ Publicar Documento</button>
+          <div class="admin-list" id="admin-transp-list"></div>
+        </div>
+
+        <!-- TAB SUGESTÕES -->
+        <div id="tab-sugestoes" class="admin-section">
+          <h3 style="margin-bottom:16px;font-size:1rem;">Mensagens dos Estudantes</h3>
+          <div class="admin-list" id="admin-sugestoes-list"></div>
+        </div>
+
+        <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--gray-200);">
+          <button class="btn-admin btn-admin-danger" onclick="adminLogout()">↩ Sair do painel</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     SCRIPT
+============================== -->
+<script>
+// =====================
+// SUPABASE INIT
+// =====================
+const SUPABASE_URL = 'https://wbaflcynzxewcjwypfrf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_H900VADNGTU12UfkqU9vPA_WeYAVQdH';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// =====================
+// LOADING
+// =====================
+window.addEventListener('load', async () => {
+  await Promise.all([
+    carregarConfig(),
+    carregarNoticias(),
+    carregarEventos(),
+    carregarProjetos(),
+    carregarMembros(),
+    carregarGaleria(),
+    carregarPodcast(),
+    carregarTransparencia(),
+    carregarStats(),
+  ]);
+  setTimeout(() => {
+    document.getElementById('loading-screen').classList.add('hide');
+    initReveal();
+  }, 1500);
+});
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg, dur=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// =====================
+// REVEAL ON SCROLL
+// =====================
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+// =====================
+// COUNTER ANIMATION
+// =====================
+function animateCount(el, target) {
+  let start = 0;
+  const step = Math.ceil(target / 30);
+  const interval = setInterval(() => {
+    start += step;
+    if (start >= target) { el.textContent = target; clearInterval(interval); }
+    else el.textContent = start;
+  }, 40);
+}
+
+// =====================
+// CONFIG
+// =====================
+async function carregarConfig() {
+  const { data } = await db.from('config_site').select('*');
+  if (!data) return;
+  const cfg = {};
+  data.forEach(r => cfg[r.chave] = r.valor);
+  if (cfg.missao) document.getElementById('missao-text').textContent = cfg.missao;
+  if (cfg.visao) document.getElementById('visao-text').textContent = cfg.visao;
+  if (cfg.mandato) document.getElementById('mandato-text').textContent = cfg.mandato;
+  if (cfg.valores) {
+    const pills = document.getElementById('valores-pills');
+    pills.innerHTML = cfg.valores.split('·').map(v => `<span class="valor-pill">${v.trim()}</span>`).join('');
+  }
+  if (cfg.nome_gremio) document.title = cfg.nome_gremio + ' — Plataforma Estudantil';
+}
+
+// =====================
+// STATS
+// =====================
+async function carregarStats() {
+  const [n, ev, pr, sg] = await Promise.all([
+    db.from('noticias').select('id',{count:'exact'}).eq('publicado',true),
+    db.from('eventos').select('id',{count:'exact'}).eq('publicado',true),
+    db.from('projetos').select('id',{count:'exact'}).eq('publicado',true),
+    db.from('sugestoes').select('id',{count:'exact'}),
+  ]);
+  animateCount(document.getElementById('stat-noticias'), n.count || 0);
+  animateCount(document.getElementById('stat-eventos'), ev.count || 0);
+  animateCount(document.getElementById('stat-projetos'), pr.count || 0);
+  animateCount(document.getElementById('stat-sugestoes'), sg.count || 0);
+}
+
+// =====================
+// NOTICIAS
+// =====================
+const EMOJIS_CAT = {geral:'📢',comunicado:'📣',reuniao:'🤝',evento:'🎉',resultado:'🏆'};
+async function carregarNoticias() {
+  const { data, error } = await db.from('noticias').select('*').eq('publicado',true).order('created_at',{ascending:false}).limit(6);
+  const grid = document.getElementById('news-grid');
+  if (!data || data.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">📰</div><p>Nenhuma notícia publicada ainda.</p></div>';
+    return;
+  }
+  grid.innerHTML = data.map(n => `
+    <div class="noticia-card">
+      <div class="noticia-img">${EMOJIS_CAT[n.categoria] || '📢'}</div>
+      <div class="noticia-body">
+        <div class="noticia-cat">${n.categoria}</div>
+        <div class="noticia-title">${n.titulo}</div>
+        <div class="noticia-excerpt">${n.conteudo.substring(0,120)}${n.conteudo.length > 120 ? '...' : ''}</div>
+        <div class="noticia-meta">📅 ${new Date(n.created_at).toLocaleDateString('pt-BR')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================
+// EVENTOS
+// =====================
+const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+async function carregarEventos() {
+  const { data } = await db.from('eventos').select('*').eq('publicado',true).order('data_evento',{ascending:true}).limit(8);
+  const list = document.getElementById('eventos-list');
+  if (!data || data.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><p>Nenhum evento cadastrado.</p></div>';
+    return;
+  }
+  list.innerHTML = '<div class="eventos-list">' + data.map(ev => {
+    const d = new Date(ev.data_evento + 'T12:00:00');
+    return `
+      <div class="evento-item">
+        <div class="evento-date">
+          <div class="evento-date-day">${d.getDate()}</div>
+          <div class="evento-date-mes">${MESES[d.getMonth()]}</div>
+        </div>
+        <div class="evento-info">
+          <div class="evento-tipo">${ev.tipo}</div>
+          <div class="evento-title">${ev.titulo}</div>
+          ${ev.descricao ? `<div class="evento-desc">${ev.descricao}</div>` : ''}
+          ${ev.local_evento ? `<div class="evento-desc">📍 ${ev.local_evento}</div>` : ''}
+        </div>
+      </div>`;
+  }).join('') + '</div>';
+}
+
+// =====================
+// PROJETOS
+// =====================
+const STATUS_LABEL = {planejado:'Planejado',em_andamento:'Em Andamento',concluido:'Concluído'};
+async function carregarProjetos() {
+  const { data } = await db.from('projetos').select('*').eq('publicado',true).order('created_at',{ascending:false});
+  const grid = document.getElementById('projetos-grid');
+  if (!data || data.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">🚀</div><p>Nenhum projeto cadastrado.</p></div>';
+    return;
+  }
+  grid.innerHTML = data.map(p => `
+    <div class="projeto-card">
+      <div class="projeto-header">
+        <div class="projeto-titulo">${p.titulo}</div>
+        <span class="projeto-status status-${p.status}">${STATUS_LABEL[p.status] || p.status}</span>
+      </div>
+      ${p.descricao ? `<div class="projeto-desc">${p.descricao}</div>` : ''}
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${p.progresso}%"></div>
+      </div>
+      <div class="progress-label"><span>${p.categoria}</span><span>${p.progresso}%</span></div>
+    </div>
+  `).join('');
+}
+
+// =====================
+// MEMBROS
+// =====================
+const AVATARES = ['🧑‍🎓','👨‍🎓','👩‍🎓','🧑','👨','👩','🧑‍💼','👨‍💼','👩‍💼'];
+async function carregarMembros() {
+  const { data } = await db.from('membros').select('*').eq('ativo',true).order('ordem',{ascending:true});
+  const grid = document.getElementById('membros-grid');
+  if (!data || data.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><p>Nenhum membro cadastrado.</p></div>';
+    return;
+  }
+  grid.innerHTML = data.map((m,i) => `
+    <div class="membro-card reveal">
+      <div class="membro-avatar">${AVATARES[i % AVATARES.length]}</div>
+      <div class="membro-nome">${m.nome}</div>
+      <div class="membro-cargo">${m.cargo}</div>
+      ${m.bio ? `<div class="membro-bio">${m.bio}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// =====================
+// GALERIA
+// =====================
+const TIPO_ICON = {foto:'📷',video:'🎬',album:'📁'};
+async function carregarGaleria() {
+  const { data } = await db.from('galeria').select('*').eq('publicado',true).order('created_at',{ascending:false}).limit(8);
+  const grid = document.getElementById('galeria-grid');
+  if (!data || data.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">🖼️</div><p>Galeria vazia. Adicione itens pelo painel admin.</p></div>';
+    return;
+  }
+  grid.innerHTML = data.map(g => `
+    <a href="${g.url}" target="_blank" class="galeria-item">
+      <div class="galeria-thumb" style="${g.thumbnail_url ? `background-image:url('${g.thumbnail_url}');background-size:cover;background-position:center;` : ''}">
+        ${!g.thumbnail_url ? (TIPO_ICON[g.tipo] || '🖼️') : ''}
+      </div>
+      <div class="galeria-info">
+        <div class="galeria-info-title">${g.titulo}</div>
+        <div class="galeria-info-type">${TIPO_ICON[g.tipo] || ''} ${g.tipo}</div>
+      </div>
+    </a>
+  `).join('');
+}
+
+// =====================
+// PODCAST
+// =====================
+async function carregarPodcast() {
+  const { data } = await db.from('podcast_episodios').select('*').eq('publicado',true).order('numero',{ascending:false}).limit(5);
+  const list = document.getElementById('podcast-list');
+  if (!data || data.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🎙️</div><p>Nenhum episódio publicado ainda.</p></div>';
+    return;
+  }
+  list.innerHTML = data.map(p => `
+    <div class="podcast-item">
+      <div class="podcast-num">E${p.numero || '?'}</div>
+      <div class="podcast-info">
+        <div class="podcast-title">${p.titulo}</div>
+        ${p.descricao ? `<div class="podcast-desc">${p.descricao}</div>` : ''}
+        <div class="podcast-links">
+          ${p.url_spotify ? `<a href="${p.url_spotify}" target="_blank" class="podcast-link spotify">🎵 Spotify</a>` : ''}
+          ${p.url_youtube ? `<a href="${p.url_youtube}" target="_blank" class="podcast-link youtube">▶ YouTube</a>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================
+// TRANSPARÊNCIA
+// =====================
+const TIPO_ICON_TR = {relatorio:'📊',prestacao_contas:'💰',ata:'📝',plano:'🗺️'};
+async function carregarTransparencia() {
+  const { data } = await db.from('transparencia').select('*').eq('publicado',true).order('created_at',{ascending:false});
+  const list = document.getElementById('transparencia-list');
+  if (!data || data.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📊</div><p>Nenhum documento publicado ainda.</p></div>';
+    return;
+  }
+  list.innerHTML = data.map(t => `
+    <div class="transp-card">
+      <div class="transp-icon">${TIPO_ICON_TR[t.tipo] || '📄'}</div>
+      <div class="transp-tipo">${t.tipo.replace('_',' ')}</div>
+      <div class="transp-titulo">${t.titulo}</div>
+      ${t.descricao ? `<div class="transp-desc">${t.descricao}</div>` : ''}
+      ${t.periodo ? `<div class="transp-periodo">📅 ${t.periodo}</div>` : ''}
+      ${t.url_arquivo ? `<a href="${t.url_arquivo}" target="_blank" class="transp-btn">📥 Ver documento</a>` : ''}
+    </div>
+  `).join('');
+}
+
+// =====================
+// ESCUTA ESTUDANTIL
+// =====================
+async function enviarSugestao() {
+  const tipo = document.getElementById('esc-tipo').value;
+  const msg = document.getElementById('esc-msg').value.trim();
+  if (!msg) { showToast('⚠️ Escreva sua mensagem antes de enviar.'); return; }
+  const btn = document.getElementById('esc-btn');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  const { error } = await db.from('sugestoes').insert([{ tipo, mensagem: msg }]);
+  if (error) { showToast('❌ Erro ao enviar. Tente novamente.'); btn.disabled = false; btn.textContent = '🎤 Enviar para o Grêmio'; return; }
+  document.getElementById('escuta-fields').style.display = 'none';
+  document.getElementById('escuta-success').style.display = 'block';
+  carregarStats();
+}
+function resetEscuta() {
+  document.getElementById('esc-msg').value = '';
+  document.getElementById('escuta-fields').style.display = 'block';
+  document.getElementById('escuta-success').style.display = 'none';
+  document.getElementById('esc-btn').disabled = false;
+  document.getElementById('esc-btn').textContent = '🎤 Enviar para o Grêmio';
+}
+
+// =====================
+// NAV
+// =====================
+function toggleMobile() {
+  document.getElementById('nav-mobile').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('nav-mobile').classList.remove('open');
+}
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-links a');
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  links.forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#'+cur); });
+});
+
+// =====================
+// ADMIN
+// =====================
+function openAdmin() { document.getElementById('admin-panel').classList.add('open'); }
+function closeAdmin() { document.getElementById('admin-panel').classList.remove('open'); }
+document.getElementById('admin-panel').addEventListener('click', e => { if(e.target === document.getElementById('admin-panel')) closeAdmin(); });
+
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value;
+  const pass = document.getElementById('admin-pass').value;
+  document.getElementById('login-err').style.display = 'none';
+  const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
+  if (error || !data.user) {
+    document.getElementById('login-err').style.display = 'block';
+    return;
+  }
+  document.getElementById('admin-login').classList.remove('active');
+  document.getElementById('admin-dashboard').classList.add('active');
+  carregarAdminLists();
+}
+async function adminLogout() {
+  await db.auth.signOut();
+  document.getElementById('admin-dashboard').classList.remove('active');
+  document.getElementById('admin-login').classList.add('active');
+  showToast('Sessão encerrada.');
+}
+
+function adminTab(el, id) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#admin-dashboard .admin-section').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// =====================
+// ADMIN: SALVAR
+// =====================
+async function salvarNoticia() {
+  const titulo = document.getElementById('n-titulo').value.trim();
+  const conteudo = document.getElementById('n-conteudo').value.trim();
+  const categoria = document.getElementById('n-cat').value;
+  if (!titulo || !conteudo) { showToast('Preencha título e conteúdo.'); return; }
+  const { error } = await db.from('noticias').insert([{ titulo, conteudo, categoria }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('n-titulo').value = '';
+  document.getElementById('n-conteudo').value = '';
+  showToast('✅ Notícia publicada!');
+  carregarNoticias(); carregarAdminNoticias(); carregarStats();
+}
+async function salvarEvento() {
+  const titulo = document.getElementById('ev-titulo').value.trim();
+  const descricao = document.getElementById('ev-desc').value.trim();
+  const data_evento = document.getElementById('ev-data').value;
+  const local_evento = document.getElementById('ev-local').value.trim();
+  const tipo = document.getElementById('ev-tipo').value;
+  if (!titulo || !data_evento) { showToast('Preencha título e data.'); return; }
+  const { error } = await db.from('eventos').insert([{ titulo, descricao, data_evento, local_evento, tipo }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('ev-titulo').value = ''; document.getElementById('ev-desc').value = ''; document.getElementById('ev-data').value = ''; document.getElementById('ev-local').value = '';
+  showToast('✅ Evento adicionado!');
+  carregarEventos(); carregarAdminEventos(); carregarStats();
+}
+async function salvarProjeto() {
+  const titulo = document.getElementById('pr-titulo').value.trim();
+  const descricao = document.getElementById('pr-desc').value.trim();
+  const status = document.getElementById('pr-status').value;
+  const progresso = parseInt(document.getElementById('pr-prog').value) || 0;
+  const categoria = document.getElementById('pr-cat').value;
+  if (!titulo) { showToast('Preencha o título.'); return; }
+  const { error } = await db.from('projetos').insert([{ titulo, descricao, status, progresso, categoria }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('pr-titulo').value = ''; document.getElementById('pr-desc').value = ''; document.getElementById('pr-prog').value = '0';
+  showToast('✅ Projeto criado!');
+  carregarProjetos(); carregarAdminProjetos(); carregarStats();
+}
+async function salvarMembro() {
+  const nome = document.getElementById('mb-nome').value.trim();
+  const cargo = document.getElementById('mb-cargo').value.trim();
+  const bio = document.getElementById('mb-bio').value.trim();
+  const ordem = parseInt(document.getElementById('mb-ordem').value) || 0;
+  if (!nome || !cargo) { showToast('Preencha nome e cargo.'); return; }
+  const { error } = await db.from('membros').insert([{ nome, cargo, bio, ordem }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('mb-nome').value = ''; document.getElementById('mb-cargo').value = ''; document.getElementById('mb-bio').value = '';
+  showToast('✅ Membro adicionado!');
+  carregarMembros(); carregarAdminMembros();
+}
+async function salvarGaleria() {
+  const titulo = document.getElementById('gal-titulo').value.trim();
+  const descricao = document.getElementById('gal-desc').value.trim();
+  const url = document.getElementById('gal-url').value.trim();
+  const thumbnail_url = document.getElementById('gal-thumb').value.trim();
+  const tipo = document.getElementById('gal-tipo').value;
+  if (!titulo || !url) { showToast('Preencha título e URL.'); return; }
+  const { error } = await db.from('galeria').insert([{ titulo, descricao, url, thumbnail_url, tipo }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('gal-titulo').value = ''; document.getElementById('gal-desc').value = ''; document.getElementById('gal-url').value = ''; document.getElementById('gal-thumb').value = '';
+  showToast('✅ Adicionado à galeria!');
+  carregarGaleria(); carregarAdminGaleria();
+}
+async function salvarPodcast() {
+  const titulo = document.getElementById('pod-titulo').value.trim();
+  const descricao = document.getElementById('pod-desc').value.trim();
+  const numero = parseInt(document.getElementById('pod-num').value) || null;
+  const url_spotify = document.getElementById('pod-spotify').value.trim();
+  const url_youtube = document.getElementById('pod-yt').value.trim();
+  if (!titulo) { showToast('Preencha o título.'); return; }
+  const { error } = await db.from('podcast_episodios').insert([{ titulo, descricao, numero, url_spotify, url_youtube }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('pod-titulo').value = ''; document.getElementById('pod-desc').value = ''; document.getElementById('pod-num').value = ''; document.getElementById('pod-spotify').value = ''; document.getElementById('pod-yt').value = '';
+  showToast('✅ Episódio publicado!');
+  carregarPodcast(); carregarAdminPodcast();
+}
+async function salvarTransparencia() {
+  const titulo = document.getElementById('tr-titulo').value.trim();
+  const descricao = document.getElementById('tr-desc').value.trim();
+  const tipo = document.getElementById('tr-tipo').value;
+  const periodo = document.getElementById('tr-periodo').value.trim();
+  const url_arquivo = document.getElementById('tr-url').value.trim();
+  if (!titulo) { showToast('Preencha o título.'); return; }
+  const { error } = await db.from('transparencia').insert([{ titulo, descricao, tipo, periodo, url_arquivo }]);
+  if (error) { showToast('Erro: '+error.message); return; }
+  document.getElementById('tr-titulo').value = ''; document.getElementById('tr-desc').value = ''; document.getElementById('tr-periodo').value = ''; document.getElementById('tr-url').value = '';
+  showToast('✅ Documento publicado!');
+  carregarTransparencia(); carregarAdminTransp();
+}
+
+// =====================
+// ADMIN: LISTAS
+// =====================
+async function carregarAdminLists() {
+  await Promise.all([carregarAdminNoticias(), carregarAdminEventos(), carregarAdminProjetos(), carregarAdminMembros(), carregarAdminGaleria(), carregarAdminPodcast(), carregarAdminTransp(), carregarAdminSugestoes()]);
+}
+
+async function carregarAdminNoticias() {
+  const { data } = await db.from('noticias').select('*').order('created_at',{ascending:false}).limit(20);
+  const el = document.getElementById('admin-noticias-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhuma notícia.</p>'; return; }
+  el.innerHTML = data.map(n => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${n.titulo}</h4><p>${n.categoria} · ${new Date(n.created_at).toLocaleDateString('pt-BR')}</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('noticias','${n.id}',this,'admin-noticias-list',carregarAdminNoticias,carregarNoticias)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminEventos() {
+  const { data } = await db.from('eventos').select('*').order('data_evento',{ascending:true}).limit(20);
+  const el = document.getElementById('admin-eventos-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhum evento.</p>'; return; }
+  el.innerHTML = data.map(ev => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${ev.titulo}</h4><p>${ev.data_evento} · ${ev.tipo}</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('eventos','${ev.id}',this,'admin-eventos-list',carregarAdminEventos,carregarEventos)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminProjetos() {
+  const { data } = await db.from('projetos').select('*').order('created_at',{ascending:false}).limit(20);
+  const el = document.getElementById('admin-projetos-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhum projeto.</p>'; return; }
+  el.innerHTML = data.map(p => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${p.titulo}</h4><p>${p.status} · ${p.progresso}%</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('projetos','${p.id}',this,'admin-projetos-list',carregarAdminProjetos,carregarProjetos)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminMembros() {
+  const { data } = await db.from('membros').select('*').order('ordem',{ascending:true});
+  const el = document.getElementById('admin-membros-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhum membro.</p>'; return; }
+  el.innerHTML = data.map(m => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${m.nome}</h4><p>${m.cargo}</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('membros','${m.id}',this,'admin-membros-list',carregarAdminMembros,carregarMembros)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminGaleria() {
+  const { data } = await db.from('galeria').select('*').order('created_at',{ascending:false}).limit(20);
+  const el = document.getElementById('admin-galeria-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Galeria vazia.</p>'; return; }
+  el.innerHTML = data.map(g => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${g.titulo}</h4><p>${g.tipo}</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('galeria','${g.id}',this,'admin-galeria-list',carregarAdminGaleria,carregarGaleria)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminPodcast() {
+  const { data } = await db.from('podcast_episodios').select('*').order('numero',{ascending:false}).limit(20);
+  const el = document.getElementById('admin-podcast-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhum episódio.</p>'; return; }
+  el.innerHTML = data.map(p => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>E${p.numero||'?'} — ${p.titulo}</h4></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('podcast_episodios','${p.id}',this,'admin-podcast-list',carregarAdminPodcast,carregarPodcast)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminTransp() {
+  const { data } = await db.from('transparencia').select('*').order('created_at',{ascending:false}).limit(20);
+  const el = document.getElementById('admin-transp-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhum documento.</p>'; return; }
+  el.innerHTML = data.map(t => `
+    <div class="admin-list-item">
+      <div class="admin-list-item-info"><h4>${t.titulo}</h4><p>${t.tipo}${t.periodo?' · '+t.periodo:''}</p></div>
+      <div class="admin-list-item-actions">
+        <button class="btn-admin btn-admin-danger" onclick="deletarItem('transparencia','${t.id}',this,'admin-transp-list',carregarAdminTransp,carregarTransparencia)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function carregarAdminSugestoes() {
+  const { data } = await db.from('sugestoes').select('*').order('created_at',{ascending:false}).limit(50);
+  const el = document.getElementById('admin-sugestoes-list');
+  if (!data || !data.length) { el.innerHTML = '<p style="font-size:.83rem;color:var(--gray-400);">Nenhuma sugestão recebida ainda.</p>'; return; }
+  el.innerHTML = data.map(s => `
+    <div class="admin-list-item" style="flex-direction:column;align-items:flex-start;gap:8px;">
+      <div style="display:flex;width:100%;justify-content:space-between;align-items:flex-start;">
+        <div class="admin-list-item-info">
+          <h4>${s.tipo} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}</h4>
+          <p style="margin-top:4px;font-size:.85rem;color:var(--gray-800);">${s.mensagem}</p>
+          ${s.respondido && s.resposta ? `<p style="margin-top:6px;font-size:.8rem;color:green;">✅ Resposta: ${s.resposta}</p>` : ''}
+        </div>
+        <button class="btn-admin btn-admin-danger" style="flex-shrink:0;" onclick="deletarSugestao('${s.id}')">🗑</button>
+      </div>
+      ${!s.respondido ? `
+        <div class="admin-item-resp-box" style="width:100%;">
+          <input class="admin-item-resp-input" id="resp-${s.id}" placeholder="Resposta (opcional)..."/>
+          <button class="btn-admin btn-admin-primary" onclick="responderSugestao('${s.id}')">Marcar lida</button>
+        </div>` : ''}
+    </div>`).join('');
+}
+
+async function deletarItem(tabela, id, btn, listId, recarregarAdmin, recarregarPublic) {
+  if (!confirm('Remover este item?')) return;
+  const { error } = await db.from(tabela).delete().eq('id', id);
+  if (error) { showToast('Erro ao remover.'); return; }
+  showToast('✅ Removido!');
+  recarregarAdmin(); recarregarPublic();
+}
+async function deletarSugestao(id) {
+  if (!confirm('Remover esta sugestão?')) return;
+  await db.from('sugestoes').delete().eq('id', id);
+  carregarAdminSugestoes(); carregarStats();
+}
+async function responderSugestao(id) {
+  const resposta = document.getElementById('resp-'+id).value.trim();
+  await db.from('sugestoes').update({ respondido: true, resposta: resposta || null }).eq('id', id);
+  showToast('✅ Marcada como lida!');
+  carregarAdminSugestoes();
+}
+
+// =====================
+// CHECK SESSION ON OPEN
+// =====================
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+  if (data?.session?.user) {
+    document.getElementById('admin-login').classList.remove('active');
+    document.getElementById('admin-dashboard').classList.add('active');
+    carregarAdminLists();
+  }
+}
+checkSession();
+</script>
+</body>
+</html>
